@@ -38,6 +38,8 @@ Một tạp chí âm nhạc về những người đang sáng tạo: artwork m�
 
 ## Nhận diện
 
+Icon ứng dụng iOS dùng biểu tượng sóng âm tím–cyan trong `web/favicon.svg` trên nền tối đầy đủ để iOS tự bo góc. Tên hiển thị dưới icon là SoundShare.
+
 | Token | Màu | Vai trò |
 |---|---|---|
 | Nền chính / phụ | `#080A12` / `#10121D` | Nền gần đen trung tính |
