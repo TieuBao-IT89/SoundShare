@@ -15,7 +15,6 @@ void main() {
             ? 'http://10.0.2.2:3000'
             : 'http://localhost:3000',
       );
-      expect(ApiConfig.currentUserUri.path, '/api/v1/auth/me');
     }
   });
 }

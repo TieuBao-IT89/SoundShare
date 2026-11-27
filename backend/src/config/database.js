@@ -35,8 +35,3 @@ export const checkDatabaseConnection = async () => {
 
   return result.rows[0];
 };
-
-// Close all database connections
-export const closeDatabaseConnection = async () => {
-  await pool.end();
-};

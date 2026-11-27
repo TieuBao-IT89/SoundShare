@@ -12,3 +12,5 @@ The material is preserved in Git history at [the snapshot before cleanup](https:
 These are historical records, not current installation instructions or evidence that a particular deployment has passed device acceptance. Links in older design and feature guides point to this immutable snapshot where relevant.
 
 Four selected sample screenshots remain in `docs/images/` for the README. New temporary review output belongs in ignored `build/` or `.local/`, not in the published documentation tree. This cleanup does not rewrite Git history.
+
+The old database scripts `test-crud.js` and `test-database.js` are available in the [previous backend snapshot](https://github.com/TieuBao-IT89/SoundShare/tree/aea31837d1fc2e7b2bbbbae62ecbfc9f531f2f0f/backend). Use `npm --prefix backend test` for isolated tests and `npm --prefix backend run db:check` for a read-only schema check in the intended environment.

@@ -678,15 +678,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa thực hiện được yêu cầu. Kiểm tra kết nối và thử lại.';
 
   @override
-  String get backendVerifying => 'Đang xác minh tài khoản';
-
-  @override
-  String get backendNotVerified => 'Tài khoản chưa được xác minh';
-
-  @override
-  String get backendVerified => 'Tài khoản đã được xác minh';
-
-  @override
   String get languageVietnamese => 'Tiếng Việt';
 
   @override
