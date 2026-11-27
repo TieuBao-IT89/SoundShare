@@ -50,7 +50,8 @@ export const createApp = ({ uploadService, trackService, communityService, socia
   }
   app.use("/api/v1/health", createHealthRouter(checkDatabaseConnection));
 
-  const authenticate = clerkMiddleware(clerkOptions);
+  // The API guard checks azp on verified claims and handles originless native Bearer requests.
+  const authenticate = clerkMiddleware({ ...clerkOptions, authorizedParties: undefined });
   const requireAuth = createRequireClerkAuth({ ...clerkOptions, onReject: logging
     ? (reason, requestId) => console.warn(JSON.stringify({ event: "AUTH_REJECTED", reason, requestId })) : undefined });
   app.use("/api/v1", createRateLimit({ limit: 600, key: (req) => req.ip }));

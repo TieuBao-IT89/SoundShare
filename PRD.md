@@ -36,6 +36,8 @@ Nền tảng ứng dụng: Flutter (Web Chrome cho luồng tài khoản/dữ li�
 Backend: Node.js + Express, cung cấp REST API
 Cơ sở dữ liệu: Neon PostgreSQL
 Authentication: Clerk, dịch vụ xác thực độc lập
+
+API riêng tư yêu cầu Clerk Bearer session token và kiểm tra chữ ký, issuer, audience, thời hạn và trạng thái phiên. Khi cấu hình danh sách origin cho phép, claim `azp` đã xác minh phải khớp danh sách nếu claim có mặt. Token thiếu `azp` chỉ được dùng với request Bearer không có header Origin, Sec-Fetch-Site, Referer hay Cookie để hỗ trợ iOS native. Request vi phạm trả `401 UNAUTHORIZED`.
 Cloud Storage: Cloudinary, dịch vụ lưu trữ file độc lập
 
 V7 — Native Audio Experience: Android dùng một AudioService handler và cùng AudioPlayer/PlaybackActions/queue của tài khoản để nhận lệnh notification, lock screen và media button. Giữ playback khi UI ở nền; UI hủy position ticks/animation khi ẩn. Pause do interruption/noisy không tự resume; stop/logout xóa queue/metadata, hủy heartbeat và nhả focus. Đổi tài khoản đợi engine cũ dispose; signed URL chỉ ở luồng playback, artwork hệ thống là file local. Không thay backend/API/schema, không lưu queue để tự phát sau process death. Source và kiểm thử tự động được triển khai; nghiệm thu SDK/APK/Bluetooth/lock screen/Android OEM còn mở. [Kiến trúc và tiêu chí nghiệm thu V7](docs/soundshare-v7-background-audio.md).

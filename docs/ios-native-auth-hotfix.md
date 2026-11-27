@@ -6,6 +6,7 @@
 - Form email iOS đã chuyển sang giao diện SoundShare. Clerk vẫn tạo lượt đăng nhập, gửi và xác minh mã, rồi cấp phiên. Express xác minh Bearer token tại `GET /api/v1/auth/me` trước khi mở thư viện.
 - Kiểm tra trên Windows đã đạt gồm `flutter pub get --enforce-lockfile`, `flutter analyze`, 345 Flutter test (8 ca hồi quy iOS), 25 Web test và kiểm tra YAML/Bash của Codemagic. Preflight được thử với cấu hình hợp lệ, từng biến bị thiếu, sai loại key và API URL dùng HTTP.
 - Hotfix còn chờ nghiệm thu trên iPhone với IPA mới. Flutter test mô phỏng phản hồi HTTP qua SDK.
+- Lượt thử tiếp theo trên iPhone đã qua form đăng nhập. Log thiết bị ghi yêu cầu lấy Clerk token trả HTTP 200 và bắt đầu xác minh Express. Bộ kiểm thử backend tái hiện HTTP 401 khi token Bearer hợp lệ thiếu `azp` và server bật danh sách origin. Express nay xét `azp` sau khi xác minh chữ ký, chấp nhận trường hợp thiếu claim trong request Bearer không mang header trình duyệt và giữ kiểm tra issuer, audience, thời hạn và trạng thái phiên. Cần triển khai backend trên Render và thử lại bằng IPA hiện tại.
 
 ## Phân tích nguyên nhân
 

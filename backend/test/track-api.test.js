@@ -29,11 +29,16 @@ test("login creates the application profile only after full session verification
       return profiles.get(owner);
     },
   };
-  const app = createApp({ clerkOptions, logging: false, trackService: createTrackService({ repository }) });
+  const webOrigin = "https://soundshare.example";
+  const app = createApp({
+    clerkOptions: { ...clerkOptions, authorizedParties: [webOrigin] },
+    logging: false,
+    trackService: createTrackService({ repository }),
+  });
   const server = app.listen(0, "127.0.0.1"); await once(server, "listening");
   t.after(() => new Promise((resolve) => { server.close(resolve); server.closeAllConnections(); }));
-  const currentUser = (jwt) => fetch(`http://127.0.0.1:${server.address().port}/api/v1/auth/me`, {
-    headers: { Authorization: `Bearer ${jwt}` },
+  const currentUser = (jwt, headers = {}) => fetch(`http://127.0.0.1:${server.address().port}/api/v1/auth/me`, {
+    headers: { ...headers, Authorization: `Bearer ${jwt}` },
   });
   for (const claims of [{ aud: undefined }, { aud: "another-api" }, { exp: 1 }, { sts: "pending" }]) {
     const response = await currentUser(token("user_owner", claims));
@@ -44,12 +49,28 @@ test("login creates the application profile only after full session verification
     assert.equal(writes, 0);
     assert.equal(profiles.size, 0);
   }
+  for (const [claims, headers] of [
+    [{ azp: "https://unapproved.example" }, {}],
+    [{ azp: "https://unapproved.example" }, { Origin: webOrigin }],
+    [{ azp: null }, {}],
+    [{}, { Origin: webOrigin }],
+    [{}, { "Sec-Fetch-Site": "same-origin" }],
+  ]) {
+    const response = await currentUser(token("user_owner", claims), headers);
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "UNAUTHORIZED");
+    assert.equal(writes, 0);
+  }
+  // Native Clerk tokens may omit azp. Browser tokens still use an allowed azp.
   const first = await currentUser(token());
   assert.equal(first.status, 200);
   assert.equal(first.headers.get("cache-control"), "no-store");
   const data = (await first.json()).data;
   assert.deepEqual(data, { id: profiles.get("user_owner").id, clerkUserId: "user_owner" });
-  const retried = await currentUser(token());
+  const retried = await currentUser(token("user_owner", { azp: webOrigin }), {
+    Origin: webOrigin,
+    "Sec-Fetch-Site": "same-origin",
+  });
   assert.equal(retried.status, 200);
   assert.deepEqual((await retried.json()).data, data);
   assert.equal(profiles.size, 1);
