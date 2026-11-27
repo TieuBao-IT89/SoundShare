@@ -69,7 +69,7 @@ test("pings the versioned endpoint immediately and every 14 minutes with one unr
   await settle();
   assert.deepEqual(f.delays, [14 * 60 * 1000]);
   assert.equal(f.isUnreferenced(), true);
-  assert.equal(f.calls[0][0], "https://soundshare.example.test/api/v1/health");
+  assert.equal(f.calls[0][0], "https://soundshare.example.test/api/v1/health/live");
   assert.equal(f.calls[0][1].method, "GET");
   assert.equal(f.calls[0][1].redirect, "error");
   assert.equal(f.calls[0][1].signal.aborted, false);

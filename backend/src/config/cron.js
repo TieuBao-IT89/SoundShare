@@ -18,7 +18,7 @@ export const createKeepAliveJob = ({
           origin.pathname !== "/" || origin.search || origin.hash) {
         throw new Error("Invalid origin");
       }
-      endpoint = new URL("/api/v1/health", origin).href;
+      endpoint = new URL("/api/v1/health/live", origin).href;
     } catch {
       // Never log the configured URL or exception: either could contain secrets.
       logger.warn(JSON.stringify({ code: "KEEP_ALIVE_CONFIG_INVALID" }));

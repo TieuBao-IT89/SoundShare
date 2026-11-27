@@ -101,7 +101,7 @@ Trigger DB ghi outbox **cùng transaction** follow/like/comment/publish, bao g�
 
 Worker dùng `FOR UPDATE SKIP LOCKED`; mỗi transaction lấy tối đa 101 follower IDs, ghi tối đa 100 recipients và lưu cursor. Preferences/follow/visibility hiện tại được kiểm tra lúc delivery. Lỗi rollback batch tới savepoint và lưu backoff từ 5 giây tới 1 giờ. Crash rollback transaction; unique recipient/event chống giao trùng khi chạy lại. Không fanout hàng nghìn follower trong request publish.
 
-Server đánh thức worker mỗi 15 giây, 5 batch, không chạy chồng. **Thiết lập scheduler bền vững** gọi mỗi phút từ `backend/`:
+Khi `BACKGROUND_JOBS_ENABLED` không đặt hoặc bằng `true`, server đánh thức worker mỗi 15 giây, 5 batch, không chạy chồng. Blueprint Free đặt `false` để tắt polling và lần delivery lúc startup, cho Neon nghỉ khi không có hoạt động; outbox vẫn lưu nhưng không tự giao cho đến khi chạy CLI hoặc bật lại jobs. Nếu cần delivery liên tục, **thiết lập scheduler bền vững** gọi mỗi phút từ `backend/` (lịch này tiếp tục dùng compute, không thuộc cấu hình Free tiết kiệm):
 
 ```sh
 npm run notifications:deliver
