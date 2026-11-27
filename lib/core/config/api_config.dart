@@ -15,6 +15,4 @@ abstract final class ApiConfig {
       _ => 'http://localhost:3000',
     };
   }
-
-  static Uri get currentUserUri => Uri.parse('$baseUrl/api/v1/auth/me');
 }

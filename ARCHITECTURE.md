@@ -63,13 +63,15 @@ LRC text is bounded application content, separate from audio/artwork. Node and D
 
 Recommendations use bounded queries and a deterministic scoring service, not an external AI provider. Shorts, comments, replies, and notifications enforce the same visibility boundary as full tracks.
 
-The notification outbox and media cleanup queues persist in PostgreSQL. In-process timers process work while the server is running; the notification worker can run from an external scheduler. A sleeping service pauses local timers. The optional 14-minute self-ping cannot wake a suspended process or replace a reliable scheduler.
+The notification outbox and media cleanup queues persist in PostgreSQL. In-process timers process work while the server is running unless `BACKGROUND_JOBS_ENABLED=false`; the Free Blueprint disables these timers and the initial notification delivery to avoid idle database polling. While disabled, queued notifications wait for the notification worker or re-enabled jobs, and media cleanup retries wait for re-enabled jobs. Existing deployments with the variable unset retain the timers. A sleeping service pauses local timers. The optional 14-minute self-ping cannot wake a suspended process or replace a reliable scheduler and remains disabled on the Free preview.
 
 ## Schema and deployment
 
 Versioned migrations live in `backend/src/database/migrations/` and currently run through **007**. The migration runner uses a lock, tracks applied filenames, and executes each migration transactionally. Server startup checks readiness and never migrates implicitly.
 
 Docker builds Flutter Web and serves it with Express on one origin. `WEB_API_BASE_URL` can remain empty for this arrangement. Runtime secrets stay outside the image. The [Render guide](docs/render-safari-deploy.md) covers deployment configuration and health checks.
+
+Render health checks use public `/api/v1/health/live` without database or provider I/O. Public `/api/v1/health` retains the database connectivity probe for manual diagnostics only. Neither response is cached. Liveness does not imply database availability; startup still requires the schema check to succeed.
 
 ## Tests and verification
 

@@ -27,7 +27,7 @@ docker run --rm --entrypoint node soundshare-web -e "const fs=require('node:fs')
 ## Tạo service
 
 1. Kết nối GitHub repository `TieuBao-IT89/SoundShare` trong Render. Chọn **New → Blueprint**, branch `develop`, file `render.yaml`; hoặc tạo Web Service Docker theo `develop`, với context root và `./Dockerfile`.
-2. Blueprint dùng Free ở Singapore, tắt auto-deploy, health check `/api/v1/health`. Đây là bản thử, không tự merge `develop`/`main`. Nếu tạo thủ công, chọn đúng các thiết lập này.
+2. Blueprint dùng Free ở Singapore, tắt auto-deploy, health check `/api/v1/health/live` (không truy vấn Neon). Đây là bản thử, không tự merge `develop`/`main`. Nếu tạo thủ công, chọn đúng các thiết lập này.
 3. Điền các giá trị sau trực tiếp trong phần Environment của Render, không gửi secret qua chat hoặc commit vào Git.
 
 | Biến | Cấu hình |
@@ -40,6 +40,8 @@ docker run --rm --entrypoint node soundshare-web -e "const fs=require('node:fs')
 | `CLERK_AUDIENCE` | `soundshare-api` |
 | `CLERK_AUTHORIZED_PARTIES` | Origin HTTPS **thực tế** do Render cấp hoặc tên miền đã cấu hình |
 | `WEB_API_BASE_URL` | Không bắt buộc; bỏ trống để dùng cùng origin |
+| `KEEP_ALIVE_ENABLED` | `false` trên bản Free để cho service nghỉ khi không có người dùng |
+| `BACKGROUND_JOBS_ENABLED` | `false` trên bản Free; thông báo chờ worker và retry dọn media chờ bật lại jobs |
 | `DATABASE_URL` | Neon **staging/test branch riêng**, pooled connection với TLS |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Môi trường lưu trữ thử đã cấu hình; asset vẫn private/authenticated |
 
@@ -65,7 +67,20 @@ Free không hỗ trợ pre-deploy command, shell hoặc one-off job; vì vậy p
 
 Clerk Sessions → Customize session token cần claim `{"aud":"soundshare-api"}`. Cặp key phải cùng instance; issuer/audience/expiry/signature và authorized parties vẫn được server xác minh. Clerk Development chỉ dành cho thử nghiệm. Đưa lên production chính thức cần domain do bạn sở hữu, DNS và OAuth credentials riêng theo [hướng dẫn Clerk](https://clerk.com/docs/guides/development/deployment/production).
 
-V9 dùng notification outbox bền vững. Process hiện tại giao thông báo mỗi 15 giây khi đang chạy; `npm run notifications:deliver` là lệnh worker có thể chạy bằng scheduler riêng đã được cấp quyền. Free service ngủ sau 15 phút không có request: timer ngừng, thông báo chờ trong Neon rồi tiếp tục giao khi service thức. Không có push notification iOS. Muốn giao liên tục cần service luôn chạy và scheduler đáng tin cậy; Blueprint thử không tự tạo dịch vụ trả phí. [Giới hạn Free](https://render.com/docs/free).
+V9 dùng notification outbox bền vững. Khi `BACKGROUND_JOBS_ENABLED` không đặt hoặc bằng `true`, process giao thông báo mỗi 15 giây và retry dọn media mỗi phút khi đang chạy. Blueprint Free đặt `false`, nên không có polling hoặc lần giao thông báo đầu tiên lúc startup. `npm run notifications:deliver` là lệnh worker riêng để giao thông báo và dọn snapshot, không dọn media. Khi tắt jobs, thông báo chờ lệnh worker hoặc bật lại jobs; retry dọn media chờ bật lại jobs. Việc service thức lại không tự giao thông báo nếu jobs vẫn tắt. Không có push notification iOS. Scheduler cũng truy vấn database; chạy liên tục sẽ tiếp tục tiêu hao compute. [Giới hạn Free](https://render.com/docs/free).
+
+## Tiết kiệm compute Neon trên gói Free
+
+Áp dụng trong **Render Dashboard → service đang phục vụ `soundshare-783s.onrender.com`**, không chỉ sửa file `.env` local:
+
+1. Vào **Environment → Edit**, đặt `KEEP_ALIVE_ENABLED=false` và thêm `BACKGROUND_JOBS_ENABLED=false`. Giữ nguyên các secret và `NODE_ENV=production`. **Save only** chỉ lưu; cấu hình có hiệu lực từ deploy tiếp theo. **Save and deploy** áp dụng cấu hình cho build hiện tại, nhưng biến background chỉ có tác dụng khi build đã chứa thay đổi này. Nếu Neon đang paused vì quota, chọn **Save only** và đợi database hoạt động lại trước khi deploy vì startup vẫn kiểm tra schema.
+2. Tắt monitor/cron chống ngủ ở nơi đã tạo: pause/disable các job gọi URL service trong UptimeRobot, cron-job.org hoặc dịch vụ tương tự; kiểm tra cả Render Cron Jobs và scheduler worker nếu có. Trong repository không tạo scheduler ngoài; không thể tắt chúng bằng biến môi trường của Web Service. Không cần tạo tài khoản scheduler nếu chưa dùng dịch vụ nào.
+3. Đưa bản sửa lên nhánh mà Render đang deploy (Blueprint dùng `develop`), chọn **Manual Deploy → Deploy latest commit** sau khi database hoạt động. Khi build mới đã lên, vào **Settings → Health Checks → Edit**, đặt **Health Check Path** là `/api/v1/health/live`, rồi **Save Changes**. Service tạo thủ công cần đổi trên Dashboard; thay `render.yaml` local không tự cập nhật service đang chạy. Path cũ vẫn tồn tại nên có thể chuyển health check sau deploy mà không có giai đoạn probe 404.
+4. Kiểm tra `/api/v1/health/live` trả 200 với `data.status='alive'`. Nó không gọi Neon, Clerk hoặc Storage. `/api/v1/health` vẫn kiểm tra database thật và có thể trả 503; chỉ mở thủ công khi chẩn đoán, không dùng cho health check, self-ping hoặc monitor định kỳ. Liveness 200 không chứng minh đăng nhập đã hoạt động.
+
+Render gửi health check mỗi vài giây khi instance chạy; path cũ truy vấn Neon mỗi lần, có thể ngăn compute scale-to-zero. Ngoài ra, hai timer background cũ cũng truy vấn mỗi 15/60 giây. Cần tắt cả ba nguồn polling để database có cơ hội ngủ khi không có hoạt động thật. Client đang mở vẫn có thể polling inbox hoặc gửi heartbeat khi phát nhạc. Không cam kết không tiêu hao compute: request người dùng, startup, worker và kiểm tra database thủ công vẫn dùng Neon. [Health checks](https://render.com/docs/health-checks), [Environment variables](https://render.com/docs/configure-environment-variables).
+
+Các thay đổi này không mở lại quota đã hết. Giữ nguyên database và chờ kỳ reset hoặc dùng môi trường khác đã được chuẩn bị; không chạy lại migrations trên database hiện tại để chữa quota.
 
 ## Ping định kỳ tùy chọn
 
@@ -77,21 +92,21 @@ KEEP_ALIVE_ENABLED=true
 API_URL=https://soundshare-783s.onrender.com
 ```
 
-`API_URL` là origin HTTPS, không có `/api`, query, fragment hoặc thông tin đăng nhập; khác với `WEB_API_BASE_URL` dành cho Flutter. Job tự gọi **GET `/api/v1/health`**, không phải `/api/health`. Chỉ bật khi đồng thời có `NODE_ENV=production` và `KEEP_ALIVE_ENABLED=true`; Blueprint và `.env.example` mặc định tắt. Không chỉnh `.env` thật trong repository để bật trên Render.
+`API_URL` là origin HTTPS, không có `/api`, query, fragment hoặc thông tin đăng nhập; khác với `WEB_API_BASE_URL` dành cho Flutter. Job tự gọi **GET `/api/v1/health/live`**, không truy vấn database. Chỉ bật khi đồng thời có `NODE_ENV=production` và `KEEP_ALIVE_ENABLED=true`; Blueprint và `.env.example` mặc định tắt. Bản Free nên giữ tắt theo mục tiết kiệm compute ở trên. Không chỉnh `.env` thật trong repository để bật trên Render.
 
 Sau khi server mở cổng, job ping một lần rồi lặp lại mỗi **14 phút thực**, thay vì cron expression `*/14` vốn chạy ở phút 00, 14, 28, 42, 56 và có khoảng cách 4 phút qua giờ mới. Mỗi request có timeout 10 giây, chặn request chồng nhau, không đi theo redirect và giải phóng response body. Timer không giữ process sống khi server đã đóng; đóng server hủy request đang chờ. URL sai chỉ vô hiệu job và log `KEEP_ALIVE_CONFIG_INVALID`, không làm server dừng. Log chỉ gồm mã sự kiện và HTTP status; không in URL, nội dung response hoặc lỗi mạng gốc. `KEEP_ALIVE_OK` chỉ xác nhận lần ping trả 200.
 
 **Self-ping chỉ chạy khi process còn hoạt động.** Khi Render đã cho service ngủ hoặc restart, timer cũng dừng; job không tự gọi dậy được và không bảo đảm hoạt động liên tục. Theo [Render Free](https://render.com/docs/free#spinning-down-on-idle), service ngủ sau 15 phút không có inbound traffic, thức khi có request mới và có thể mất khoảng một phút. Giới hạn giờ chạy và khả năng restart/suspend của Free vẫn áp dụng.
 
-Để request vẫn đến khi process ngủ, thiết lập scheduler/HTTP monitor **bên ngoài service** với GET `https://soundshare-783s.onrender.com/api/v1/health`, lịch `*/10 * * * *` và timeout khoảng 90 giây cho cold start. Không cần Bearer token hay secret cho health. Khi dùng lịch ngoài, có thể giữ `KEEP_ALIVE_ENABLED=false` để tránh hai nguồn ping. Hướng dẫn này chưa tạo hoặc kích hoạt tài khoản scheduler nào. Nếu cần độ sẵn sàng cho production, cân nhắc compute plan luôn chạy; [Render Cron Jobs](https://render.com/docs/cronjobs#compute-plans-and-billing) có phí riêng, không được tạo tự động trong thay đổi này.
+Nếu sau này chủ động cần scheduler/HTTP monitor **bên ngoài service**, chỉ probe `https://soundshare-783s.onrender.com/api/v1/health/live`, không probe database health. Không cần Bearer token hay secret cho liveness. Trên cấu hình Free tiết kiệm compute hiện tại, tắt lịch chống ngủ; tài liệu này không tạo hoặc kích hoạt scheduler nào. [Render Cron Jobs](https://render.com/docs/cronjobs#compute-plans-and-billing) có phí riêng, không được tạo tự động trong thay đổi này.
 
-Kiểm tra tự động: `node --test backend/test/cron.test.js` kiểm tra opt-in/môi trường, URL sai và log an toàn, lịch 14 phút/endpoint đúng, request chồng nhau, timeout/recovery và hủy khi đóng. Bộ cron/backend Web-auth/Web JavaScript có **34/34 test đạt**. Ping không xử lý lỗi schema/startup.
+Kiểm tra tự động: `node --test backend/test/health.test.js backend/test/background-jobs.test.js backend/test/cron.test.js` kiểm tra liveness không truy vấn database, health database vẫn báo lỗi an toàn, tắt jobs không có polling, bật lại giữ lịch cũ, opt-in/môi trường, URL sai và log an toàn, lịch 14 phút/endpoint đúng, request chồng nhau, timeout/recovery và hủy khi đóng. Ping không xử lý lỗi schema/startup.
 
 Ghi nhận ngày **08/11/2026**: migration 007 đã áp dụng trên database cấu hình trong `backend/.env`, read-only schema check đạt; xem [chi tiết V11](soundshare-v11-lyrics.md#migration-và-triển-khai). Người vận hành cung cấp Environment Render với `NODE_ENV=production`, `KEEP_ALIVE_ENABLED=true` và đúng public `API_URL`. Kiểm tra HTTP tới service trả **200**, health báo healthy và bundle Web có phần V11. Đây chưa xác nhận log `KEEP_ALIVE_OK` của bản ping mới: cần deploy commit chứa `backend/src/config/cron.js`, rồi xem Logs. Không có kết nối Dashboard/API Render để tự bấm deploy hoặc đọc log; Blueprint tắt auto-deploy, còn service tạo thủ công giữ thiết lập riêng trên Dashboard. Không lưu hoặc công khai bản sao Environment thật.
 
 ## Nghiệm thu trên iPhone
 
-Sau khi Render báo deploy thành công, xác minh `/api/v1/health` trả `200`, `/` trả HTML, CanvasKit tải được, endpoint riêng tư trả `401` khi thiếu token. Sau đó mở **Safari trên iPhone thật** bằng HTTPS:
+Sau khi Render báo deploy thành công, xác minh `/api/v1/health/live` trả `200`, kiểm tra thủ công `/api/v1/health` trả `200` để xác nhận database, `/` trả HTML, CanvasKit tải được, endpoint riêng tư trả `401` khi thiếu token. Sau đó mở **Safari trên iPhone thật** bằng HTTPS:
 
 - Đăng ký/đăng nhập, OTP hoặc Google nếu đã cấu hình; refresh vẫn giữ phiên, đăng xuất dừng audio. Nếu `401`, kiểm tra audience/origin trước khi sửa dữ liệu.
 - Tìm kiếm, mở hồ sơ, follow/unfollow giữa hai tài khoản thử; không hiển thị bài private của người khác.

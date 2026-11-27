@@ -1318,24 +1318,6 @@ abstract class AppLocalizations {
   /// **'Chưa thực hiện được yêu cầu. Kiểm tra kết nối và thử lại.'**
   String get errorConnection;
 
-  /// No description provided for @backendVerifying.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đang xác minh tài khoản'**
-  String get backendVerifying;
-
-  /// No description provided for @backendNotVerified.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tài khoản chưa được xác minh'**
-  String get backendNotVerified;
-
-  /// No description provided for @backendVerified.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tài khoản đã được xác minh'**
-  String get backendVerified;
-
   /// No description provided for @languageVietnamese.
   ///
   /// In vi, this message translates to:

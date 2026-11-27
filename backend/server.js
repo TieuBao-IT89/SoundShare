@@ -19,6 +19,7 @@ import { assertSchemaReady } from "./src/database/schema-readiness.js";
 import { createLyricsRepository } from './src/repositories/lyrics.repository.js';
 import { createLyricsService } from './src/services/lyrics.service.js';
 import { createKeepAliveJob } from './src/config/cron.js';
+import { startBackgroundJobs } from './src/config/background-jobs.js';
 
 try {
   await assertSchemaReady(pool);
@@ -37,23 +38,6 @@ const cleanupService = createMediaCleanupService({ pool, uploadService });
 const notificationDelivery = createNotificationDelivery(
   createSocialRepository(pool),
 );
-let deliveryRunning = false;
-const deliverNotifications = async () => {
-  if (deliveryRunning) return;
-  deliveryRunning = true;
-  try {
-    await notificationDelivery.process({ batches: 5 });
-  } catch {
-    console.warn(JSON.stringify({ code: "NOTIFICATION_DELIVERY_PENDING" }));
-  } finally {
-    deliveryRunning = false;
-  }
-};
-// Fast in-process delivery. The durable outbox and scheduled worker command
-// provide recovery across restarts and instances; this timer is only a wakeup.
-const notificationTimer = setInterval(deliverNotifications, 15000);
-notificationTimer.unref();
-void deliverNotifications();
 const app = createApp({
   lyricsService: createLyricsService(createLyricsRepository(pool)),
   socialService: createSocialService({
@@ -81,26 +65,25 @@ const app = createApp({
 });
 
 const PORT = process.env.PORT || 3000;
-const cleanupTimer = setInterval(() => {
-  cleanupService
-    .process()
-    .catch(() =>
-      console.warn(JSON.stringify({ code: "MEDIA_CLEANUP_PENDING" })),
-    );
-}, 60000);
-cleanupTimer.unref();
-
 const keepAliveJob = createKeepAliveJob();
+let backgroundJobs;
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`
 ====================================
        SoundShare Backend
 ====================================
 Server: http://localhost:${PORT}
-Health: http://localhost:${PORT}/api/v1/health
+Liveness: http://localhost:${PORT}/api/v1/health/live
 Environment: ${process.env.NODE_ENV || "development"}
 ====================================
   `);
   keepAliveJob.start();
+  backgroundJobs = startBackgroundJobs({
+    deliverNotifications: () => notificationDelivery.process({ batches: 5 }),
+    cleanupMedia: () => cleanupService.process(),
+  });
 });
-server.once("close", () => keepAliveJob.stop());
+server.once("close", () => {
+  keepAliveJob.stop();
+  backgroundJobs?.stop();
+});

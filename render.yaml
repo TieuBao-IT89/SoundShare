@@ -8,13 +8,15 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     autoDeployTrigger: 'off'
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /api/v1/health/live
     envVars:
       - key: NODE_ENV
         value: production
       - key: SERVE_FLUTTER_WEB
         value: 'true'
       - key: KEEP_ALIVE_ENABLED
+        value: 'false'
+      - key: BACKGROUND_JOBS_ENABLED
         value: 'false'
       - key: TRUST_PROXY_HOPS
         value: '1'

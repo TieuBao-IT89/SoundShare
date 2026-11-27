@@ -165,7 +165,7 @@ Backend integration tests use isolated PostgreSQL/PGlite fixtures and mocked pro
 
 The [Render guide](docs/render-safari-deploy.md) covers Docker, environment variables, schema readiness, proxy configuration, and Safari checks. Blueprint follows `develop` and leaves auto-deploy disabled. A release tag does not deploy a service or configure external schedulers.
 
-The optional 14-minute self-ping only runs while the process is alive; it cannot wake a suspended process. Notification outbox recovery also needs a reliable scheduler for continuous delivery. See the deployment guide for these limits. Native device checks and Safari iPhone acceptance remain separate from automated tests.
+Render probes `/api/v1/health/live`, which checks Express without querying Neon. `/api/v1/health` remains a manual database connectivity check; do not schedule it. The Free preview disables self-ping and background database polling with `KEEP_ALIVE_ENABLED=false` and `BACKGROUND_JOBS_ENABLED=false` so idle compute can sleep. With background jobs disabled, queued notifications need the notification worker or re-enabled jobs, and failed media cleanup waits for jobs to be re-enabled. See the [deployment guide](docs/render-safari-deploy.md#tiết-kiệm-compute-neon-trên-gói-free) for Dashboard steps and limits. Native device checks and Safari iPhone acceptance remain separate from automated tests.
 
 ## Documentation
 
