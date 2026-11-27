@@ -28,6 +28,8 @@
 
 Workflow `soundshare-ios-unsigned` bật `IOS_AUTH_DIAGNOSTICS=true`. Lọc console iOS theo `[SoundShare iOS auth]`. Đặt cờ thành `false` cho bản phân phối. Thông báo lỗi tiếng Việt hoạt động trong cả hai chế độ.
 
+Codemagic dùng Flutter `3.47.4` và Dart `3.13.3` như môi trường đã kiểm thử. Kênh `stable` từng chọn SDK mới hơn, yêu cầu thay bốn dependency và làm `flutter pub get --enforce-lockfile` dừng trước bước build iOS. Workflow ghim phiên bản Flutter và tiếp tục dùng lockfile hiện tại.
+
 Log gồm khởi tạo, sự hiện diện của publishable key, gửi và kiểm tra định dạng identifier, giai đoạn FAPI và mã HTTP, mã lỗi đã biết, stage của lượt đăng nhập, loại factor, trạng thái phiên, kết quả `/auth/me` và loại lỗi lưu trữ. SDK dạng Dart này dùng cache file trong sandbox ứng dụng. Nếu lớp lưu trữ phát lỗi Keychain, chẩn đoán ghi loại lỗi. Log chỉ chứa nhãn cố định, mã đã biết và số trạng thái.
 
 ## Nghiệm thu trên thiết bị
