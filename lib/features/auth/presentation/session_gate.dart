@@ -6,15 +6,32 @@ import '../../../core/services/api_client.dart';
 import '../../../core/widgets/aurora_widgets.dart';
 import '../../../core/widgets/authentication_header.dart';
 import '../../../l10n/l10n.dart';
+import '../application/ios_auth_diagnostics.dart';
+
+final iosSessionDiagnosticsProvider = Provider<IosAuthDiagnostics?>(
+  (ref) => null,
+);
 
 final verifiedSessionProvider = FutureProvider<void>((ref) async {
-  await ref
-      .watch(apiClientProvider)
-      .request('GET', '/auth/me')
-      .timeout(
-        const Duration(seconds: 25),
-        onTimeout: () => throw const ApiException(0, 'SESSION_TIMEOUT'),
-      );
+  final diagnostics = ref.watch(iosSessionDiagnosticsProvider);
+  diagnostics?.backendPending();
+  try {
+    await ref
+        .watch(apiClientProvider)
+        .request('GET', '/auth/me')
+        .timeout(
+          const Duration(seconds: 25),
+          onTimeout: () => throw const ApiException(0, 'SESSION_TIMEOUT'),
+        );
+    diagnostics?.backendVerified();
+  } catch (error) {
+    final apiError = error is ApiException ? error : null;
+    diagnostics?.backendFailed(
+      apiError?.status,
+      timedOut: apiError?.code == 'SESSION_TIMEOUT',
+    );
+    rethrow;
+  }
 });
 
 class SessionGate extends ConsumerWidget {

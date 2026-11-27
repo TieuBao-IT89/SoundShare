@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_client.dart';
 import '../../../core/services/audio_service.dart';
+import '../application/ios_auth_diagnostics.dart';
 import '../domain/auth_session.dart';
 import 'session_gate.dart';
 
@@ -15,12 +16,14 @@ class SessionScope extends StatefulWidget {
     required this.signOut,
     required this.child,
     this.createClient,
+    this.iosDiagnostics,
   });
   final AuthSession session;
   final TokenSource token;
   final Future<void> Function() signOut;
   final Widget child;
   final ApiClient Function(TokenSource)? createClient;
+  final IosAuthDiagnostics? iosDiagnostics;
   @override
   State<SessionScope> createState() => _SessionScopeState();
 }
@@ -42,6 +45,8 @@ class _SessionScopeState extends State<SessionScope> {
     ref.onDispose(client.close);
     return client;
   });
+  late final diagnosticsOverride = iosSessionDiagnosticsProvider
+      .overrideWithValue(widget.iosDiagnostics);
   Future<String> _currentToken({bool refresh = false}) =>
       widget.token(refresh: refresh);
   late final ProviderContainer container = ProviderContainer(
@@ -50,6 +55,7 @@ class _SessionScopeState extends State<SessionScope> {
       tokenOverride,
       signOutOverride,
       clientOverride,
+      diagnosticsOverride,
     ],
   );
 
@@ -66,6 +72,7 @@ class _SessionScopeState extends State<SessionScope> {
         tokenOverride,
         signOutOverride,
         clientOverride,
+        diagnosticsOverride,
       ]);
     }
   }

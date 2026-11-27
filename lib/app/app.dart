@@ -14,6 +14,9 @@ import '../features/auth/presentation/web_auth_stub.dart'
     if (dart.library.js_interop) '../features/auth/presentation/web_auth.dart';
 import '../features/auth/presentation/session_scope.dart';
 import '../features/auth/presentation/native_auth_screen.dart';
+import '../features/auth/presentation/ios_clerk_scope.dart';
+import '../features/auth/presentation/ios_sign_in_form.dart';
+import '../features/auth/application/ios_auth_diagnostics.dart';
 import '../features/auth/domain/auth_session.dart';
 import '../features/home/application/catalog_provider.dart';
 import '../features/explore/domain/discovery.dart';
@@ -248,6 +251,25 @@ class SoundShareApp extends ConsumerWidget {
         if (!authenticationRequired || ref.watch(demoModeProvider)) {
           return appContent;
         }
+        if (ClerkConfig.usesIosAuthentication) {
+          return IosClerkScope(
+            builder: (context, auth, diagnostics) {
+              if (isUsableClerkSession(auth.session)) {
+                return _nativeSession(context, auth, appContent, diagnostics);
+              }
+              return Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (_) => NativeAuthScreen(
+                    signInForm: IosSignInForm(
+                      auth: auth,
+                      diagnostics: diagnostics,
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        }
         if (!ClerkConfig.isConfigured) {
           return Scaffold(
             body: AuroraBackground(
@@ -266,28 +288,8 @@ class SoundShareApp extends ConsumerWidget {
         if (kIsWeb) return WebAuthGate(child: appContent);
 
         return ClerkAuthBuilder(
-          signedInBuilder: (context, authState) => SessionScope(
-            key: ValueKey((authState.user!.id, authState.session?.id)),
-            session: AuthSession(
-              subject: authState.user!.id,
-              sessionId: authState.session?.id,
-              name: authState.user!.hasName
-                  ? authState.user!.name
-                  : authState.user!.username ?? context.l10n.accountName,
-            ),
-            token: ({bool refresh = false}) async {
-              if (refresh) await authState.refreshClient();
-              final active = authState.session;
-              if (active == null ||
-                  !active.isActive ||
-                  !DateTime.now().isBefore(active.expireAt)) {
-                throw const ApiException(401, 'UNAUTHORIZED');
-              }
-              return (await authState.sessionToken()).jwt;
-            },
-            signOut: authState.signOut,
-            child: appContent,
-          ),
+          signedInBuilder: (context, auth) =>
+              _nativeSession(context, auth, appContent),
           signedOutBuilder: (context, _) => const NativeAuthScreen(),
         );
       }
@@ -310,4 +312,41 @@ class SoundShareApp extends ConsumerWidget {
       );
     },
   );
+
+  Widget _nativeSession(
+    BuildContext context,
+    ClerkAuthState auth,
+    Widget child, [
+    IosAuthDiagnostics? diagnostics,
+  ]) {
+    final user = auth.user!;
+    final sessionId = auth.session?.id;
+    bool isCurrentSession() =>
+        isUsableClerkSession(auth.session) && auth.session?.id == sessionId;
+
+    return SessionScope(
+      key: ValueKey((user.id, sessionId)),
+      session: AuthSession(
+        subject: user.id,
+        sessionId: sessionId,
+        name: user.hasName
+            ? user.name
+            : user.username ?? context.l10n.accountName,
+      ),
+      token: ({bool refresh = false}) async {
+        if (refresh) await auth.refreshClient();
+        if (!isCurrentSession()) {
+          throw const ApiException(401, 'UNAUTHORIZED');
+        }
+        final token = await auth.sessionToken();
+        if (!isCurrentSession()) {
+          throw const ApiException(401, 'UNAUTHORIZED');
+        }
+        return token.jwt;
+      },
+      signOut: auth.signOut,
+      iosDiagnostics: diagnostics,
+      child: child,
+    );
+  }
 }

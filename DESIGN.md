@@ -91,6 +91,8 @@ Trang tìm cộng đồng dẫn người nghe từ bài hát đến @người s�
 
 ## Ngôn ngữ và authentication
 
+Đăng nhập email iOS dùng form SoundShare, lưu email qua rebuild và hiển thị lỗi tiếng Việt tại bước đang thực hiện. Clerk cung cấp các factor mật khẩu, mã xác minh, Device Trust và MFA. Các lựa chọn đăng ký và xác thực khác mở giao diện Clerk. Bản IPA testing có log chẩn đoán theo giai đoạn. [Báo cáo hotfix iOS và checklist thiết bị](docs/ios-native-auth-hotfix.md)
+
 Giao diện mặc định `vi`, dùng Flutter localization và `lib/l10n/app_vi.arb`; generated Dart được tạo bằng `flutter gen-l10n`. `context.l10n` cung cấp copy cho widget, cùng tài nguyên cung cấp thông báo API an toàn. Không dịch metadata người dùng.
 
 Clerk Web giữ SDK/UI hiện có, dùng bản dịch `@clerk/localizations` 4.24.6 được lưu cục bộ và bổ sung các chuỗi bảo vệ còn thiếu. Clerk native dùng adapter 165 thành viên của SDK đã cài; fallback tiếng Việt cả khi thiết bị dùng ngôn ngữ khác. Nội dung email gửi từ dịch vụ và trang OAuth bên ngoài thuộc cấu hình của nhà cung cấp.

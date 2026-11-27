@@ -1258,6 +1258,90 @@ abstract class AppLocalizations {
   /// **'Đăng nhập chưa được cấu hình cho bản ứng dụng này.'**
   String get signInNotConfigured;
 
+  /// No description provided for @iosAuthEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get iosAuthEmail;
+
+  /// No description provided for @iosAuthCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã xác minh'**
+  String get iosAuthCode;
+
+  /// No description provided for @iosAuthStarting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối với dịch vụ đăng nhập…'**
+  String get iosAuthStarting;
+
+  /// No description provided for @iosAuthInvalidEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy nhập địa chỉ email hợp lệ.'**
+  String get iosAuthInvalidEmail;
+
+  /// No description provided for @iosAuthInvalidPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu chưa đúng hoặc chưa được nhập.'**
+  String get iosAuthInvalidPassword;
+
+  /// No description provided for @iosAuthInvalidCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã xác minh chưa đúng. Hãy kiểm tra mã rồi thử lại.'**
+  String get iosAuthInvalidCode;
+
+  /// No description provided for @iosAuthIdentifierRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể đăng nhập bằng email này. Hãy kiểm tra địa chỉ rồi thử lại.'**
+  String get iosAuthIdentifierRejected;
+
+  /// No description provided for @iosAuthExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượt xác minh đã hết hạn. Hãy yêu cầu mã mới hoặc nhập lại email.'**
+  String get iosAuthExpired;
+
+  /// No description provided for @iosAuthTimeout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ đăng nhập phản hồi quá lâu. Hãy kiểm tra kết nối rồi thử lại.'**
+  String get iosAuthTimeout;
+
+  /// No description provided for @iosAuthUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa kết nối được với dịch vụ đăng nhập. Hãy thử lại.'**
+  String get iosAuthUnavailable;
+
+  /// No description provided for @iosAuthUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thể tiếp tục với cách xác minh này. Hãy chọn cách đăng nhập khác.'**
+  String get iosAuthUnsupported;
+
+  /// No description provided for @iosAuthStorage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị gặp lỗi khi lưu hoặc đọc dữ liệu phiên đăng nhập.'**
+  String get iosAuthStorage;
+
+  /// No description provided for @iosAuthBackToEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại nhập email'**
+  String get iosAuthBackToEmail;
+
+  /// No description provided for @iosAuthOtherMethods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản hoặc đăng nhập bằng cách khác'**
+  String get iosAuthOtherMethods;
+
   /// No description provided for @sessionInvalid.
   ///
   /// In vi, this message translates to:

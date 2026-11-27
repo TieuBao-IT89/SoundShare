@@ -643,6 +643,57 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đăng nhập chưa được cấu hình cho bản ứng dụng này.';
 
   @override
+  String get iosAuthEmail => 'Email';
+
+  @override
+  String get iosAuthCode => 'Mã xác minh';
+
+  @override
+  String get iosAuthStarting => 'Đang kết nối với dịch vụ đăng nhập…';
+
+  @override
+  String get iosAuthInvalidEmail => 'Hãy nhập địa chỉ email hợp lệ.';
+
+  @override
+  String get iosAuthInvalidPassword =>
+      'Mật khẩu chưa đúng hoặc chưa được nhập.';
+
+  @override
+  String get iosAuthInvalidCode =>
+      'Mã xác minh chưa đúng. Hãy kiểm tra mã rồi thử lại.';
+
+  @override
+  String get iosAuthIdentifierRejected =>
+      'Không thể đăng nhập bằng email này. Hãy kiểm tra địa chỉ rồi thử lại.';
+
+  @override
+  String get iosAuthExpired =>
+      'Lượt xác minh đã hết hạn. Hãy yêu cầu mã mới hoặc nhập lại email.';
+
+  @override
+  String get iosAuthTimeout =>
+      'Dịch vụ đăng nhập phản hồi quá lâu. Hãy kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get iosAuthUnavailable =>
+      'Chưa kết nối được với dịch vụ đăng nhập. Hãy thử lại.';
+
+  @override
+  String get iosAuthUnsupported =>
+      'Chưa thể tiếp tục với cách xác minh này. Hãy chọn cách đăng nhập khác.';
+
+  @override
+  String get iosAuthStorage =>
+      'Thiết bị gặp lỗi khi lưu hoặc đọc dữ liệu phiên đăng nhập.';
+
+  @override
+  String get iosAuthBackToEmail => 'Quay lại nhập email';
+
+  @override
+  String get iosAuthOtherMethods =>
+      'Tạo tài khoản hoặc đăng nhập bằng cách khác';
+
+  @override
   String get sessionInvalid =>
       'Chưa xác minh được phiên tài khoản. Vui lòng đăng nhập lại.';
 

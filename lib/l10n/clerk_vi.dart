@@ -394,8 +394,7 @@ class SoundShareClerkLocalizationsVi extends ClerkSdkLocalizations {
   String get sendMeTheCode => appCopy.clerkSendMeTheCode;
 
   @override
-  String serverErrorResponse(String arg) =>
-      appCopy.clerkServerErrorResponse(arg);
+  String serverErrorResponse(String arg) => appCopy.clerkExternalError;
 
   @override
   String get setUpYourOrganization => appCopy.clerkSetUpYourOrganization;

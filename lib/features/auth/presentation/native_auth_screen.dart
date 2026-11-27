@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/authentication_header.dart';
 import '../../../l10n/l10n.dart';
 
-/// The beta SDK owns its form mode and verification steps. Do not imitate them.
 class NativeAuthScreen extends StatefulWidget {
-  const NativeAuthScreen({super.key});
+  const NativeAuthScreen({super.key, this.signInForm});
+
+  final Widget? signInForm;
+
   @override
   State<NativeAuthScreen> createState() => _NativeAuthScreenState();
 }
@@ -22,7 +24,8 @@ class _NativeAuthScreenState extends State<NativeAuthScreen> {
             children: [
               const AuthenticationHeader(compact: true),
               const SizedBox(height: 24),
-              const ClerkErrorListener(child: ClerkAuthentication()),
+              widget.signInForm ??
+                  const ClerkErrorListener(child: ClerkAuthentication()),
             ],
           )
         : Column(

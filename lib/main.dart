@@ -24,7 +24,7 @@ Future<void> main() async {
   );
   final vietnamese = SoundShareClerkLocalizationsVi();
   runApp(
-    ClerkConfig.isConfigured && !kIsWeb
+    ClerkConfig.isConfigured && !kIsWeb && !ClerkConfig.usesIosAuthentication
         ? ClerkAuth(
             config: ClerkAuthConfig(
               publishableKey: ClerkConfig.publishableKey,
