@@ -42,6 +42,27 @@ workflows:
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=CLERK_PUBLISHABLE_KEY="$CLERK_PUBLISHABLE_KEY"
 
+      - name: Package unsigned IPA
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR/build/ios/iphoneos"
+
+          test -d Runner.app
+          test -f Runner.app/Info.plist
+          test -f Runner.app/Runner
+
+          rm -rf Payload
+          rm -f SoundShare.ipa
+
+          mkdir -p Payload
+          ditto Runner.app Payload/Runner.app
+
+          zip -qry SoundShare.ipa Payload
+
+          unzip -t SoundShare.ipa
+          ls -lh SoundShare.ipa
+
     artifacts:
+      - build/ios/iphoneos/SoundShare.ipa
       - build/ios/iphoneos/*.app
       - /tmp/xcodebuild_logs/*.log
